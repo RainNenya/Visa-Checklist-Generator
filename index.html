@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>签证材料清单生成器</title>
+<!-- Inter 字体（导出图优先使用，离线时回退到思源黑体/系统字体） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/template.css">
+<!-- Font Awesome (SVG with JS)，<i> 自动替换为内联 svg，便于 html2canvas 截图 -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand">
+    <i class="fa-solid fa-list-check"></i>
+    <span>签证材料清单生成器</span>
+  </div>
+  <div class="actions">
+    <button id="btn-iconlib" class="btn">图标库管理</button>
+    <button id="btn-reset" class="btn">重置</button>
+    <button id="btn-export" class="btn primary">导出 PNG</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 左侧编辑区 -->
+  <aside class="editor" id="editor">
+    <!-- 由 app.js 动态渲染 -->
+  </aside>
+
+  <!-- 右侧实时预览 -->
+  <section class="preview-wrap">
+    <div class="preview-scroll">
+      <div class="canvas" id="preview"><!-- 由 renderer.js 渲染 --></div>
+    </div>
+  </section>
+</main>
+
+<!-- 图标库管理弹窗 -->
+<div class="modal hidden" id="icon-modal">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-body">
+    <div class="modal-head">
+      <h3>图标库</h3>
+      <button class="icon-btn" data-close><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-tabs">
+      <button class="tab active" data-tab="builtin">自绘图标</button>
+      <button class="tab" data-tab="fa">Font Awesome</button>
+      <button class="tab" data-tab="upload">我的上传</button>
+    </div>
+    <div class="modal-content">
+      <div class="tab-panel" id="tab-builtin"></div>
+      <div class="tab-panel hidden" id="tab-fa">
+        <div class="fa-search">
+          <input type="text" id="fa-search-input" placeholder="搜索 FA 图标，如 passport、plane、file…">
+        </div>
+        <div class="fa-grid" id="fa-grid"></div>
+        <p class="hint">点击图标即插入名称（如 <code>fa-solid fa-passport</code>）。FA 完整图标名见 fontawesome.com/icons</p>
+      </div>
+      <div class="tab-panel hidden" id="tab-upload">
+        <div class="upload-zone">
+          <label class="upload-btn">
+            <i class="fa-solid fa-cloud-arrow-up"></i> 上传图片（PNG/SVG）
+            <input type="file" id="upload-input" accept="image/png,image/svg+xml,image/jpeg" multiple hidden>
+          </label>
+        </div>
+        <div class="upload-grid" id="upload-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- html2canvas 截图库 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

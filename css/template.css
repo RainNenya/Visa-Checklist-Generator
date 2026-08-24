@@ -1,0 +1,93 @@
+/* ===== 导出画布样式（决定最终图片长相） =====
+   注意：html2canvas 不解析 CSS 变量，此处全部用直接色值。 */
+
+.canvas {
+  width: 750px;
+  background: #ffffff;
+  font-family: "Inter", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
+  color: #1a2333;
+  overflow: hidden;
+  box-shadow: 0 6px 30px rgba(0,0,0,.18);
+}
+
+/* 顶部标题横幅 */
+.header {
+  position: relative;
+  background: linear-gradient(135deg, #0d2a66 0%, #163e8c 55%, #0d2a66 100%);
+  padding: 26px 70px 22px;
+  text-align: center;
+  overflow: hidden;
+}
+.header .left-decor {
+  position: absolute; left: 6px; bottom: 0; width: 96px; opacity: .5;
+}
+.header .right-decor {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 70px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.header .right-decor .flag { width: 64px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.header .right-decor .emblem { width: 52px; }
+.header .title {
+  color: #ffffff; font-size: 25px; font-weight: 800; letter-spacing: 1px;
+  line-height: 1.35; text-shadow: 0 1px 3px rgba(0,0,0,.3); margin: 0;
+}
+.header .subtitle { color: #cfe0ff; font-size: 13px; margin-top: 6px; letter-spacing: 2px; }
+
+/* 红色椭圆徽章 */
+.badge {
+  display: inline-block; margin: 16px auto 4px; padding: 8px 26px;
+  background: #e60012; color: #fff; font-size: 14px; font-weight: 700;
+  border-radius: 22px; letter-spacing: 1px;
+  box-shadow: 0 4px 12px rgba(230,0,18,.4);
+}
+
+/* 清单外框 */
+.list-frame { box-sizing: border-box; }
+
+/* 清单明细分隔条（位于外框顶部，具体样式由内联 style 控制） */
+.divider {
+  position: relative; text-align: center;
+  padding: 11px 0; margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 材料清单主体 */
+.list { padding: 12px 22px 16px; }
+.item {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 6px; border-bottom: 1px dashed #dfe4ec;
+}
+.item:last-child { border-bottom: none; }
+.item .no {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  background: #1b53b0; color: #fff; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.item .icon-cell { flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: none; }
+.item .icon {
+  flex: none; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  color: #334155;
+  padding: 3px; /* 让 SVG 和外框之间留出间隙，避免像“两层边框” */
+  background: transparent; border: none;
+}
+.item .icon svg, .item .icon img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.item .text { flex: 1; min-width: 0; }
+.item .text .title { font-size: 16px; font-weight: 700; color: #111827; line-height: 1.45; }
+.item .text .detail {
+  font-size: 13px; color: #8a94a6; line-height: 1.75; margin-top: 4px;
+  white-space: pre-wrap; word-break: break-word;
+}
+.item .text .detail b { color: #334155; }
+
+/* 底部（外框之外的装饰插画） */
+.footer { position: relative; }
+.footer .decor { display: block; width: 100%; height: auto; }
+
+/* 备注（位于清单外框底部，具体样式由内联 style 控制） */
+.frame-note { box-sizing: border-box; line-height: 1.7; }
+.note-head {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #b8860b; margin-right: 6px;
+}
