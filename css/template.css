@@ -68,11 +68,14 @@
   flex: none; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
   color: #334155;
-  padding: 3px; /* 让 SVG 和外框之间留出间隙，避免像“两层边框” */
   background: transparent; border: none;
 }
-.item .icon svg, .item .icon img {
-  width: 100%; height: 100%; object-fit: contain; display: block;
+.item .icon .icon-glyph {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; line-height: 1;
+}
+.item .icon .icon-glyph svg, .item .icon .icon-glyph img {
+  width: 1em; height: 1em; object-fit: contain; display: block;
 }
 .item .text { flex: 1; min-width: 0; }
 .item .text .title { font-size: 16px; font-weight: 700; color: #111827; line-height: 1.45; }
@@ -88,6 +91,3 @@
 
 /* 备注（位于清单外框底部，具体样式由内联 style 控制） */
 .frame-note { box-sizing: border-box; line-height: 1.7; }
-.note-head {
-  display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #b8860b; margin-right: 6px;
-}

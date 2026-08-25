@@ -1,0 +1,7 @@
+# 依赖 / 构建产物（本应用为纯前端，使用 CDN，无需 npm 依赖）
+node_modules/
+package-lock.json
+package.json
+
+# WorkBuddy 项目内部数据（记忆 / 缓存），非源码
+.workbuddy/

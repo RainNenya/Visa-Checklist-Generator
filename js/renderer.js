@@ -18,15 +18,19 @@ window.Renderer = (function () {
     const st = d.style || {};
 
     // 列表整体样式
-    const noColor = st.noColor || '#1b53b0';
+    const noBg = st.noBg || st.noColor || '#1b53b0';                 // 序号背景（旧数据无 noBg 时回退旧 noColor）
+    const noColor = st.noBg ? (st.noColor || '#ffffff') : '#ffffff'; // 序号文字色（新数据用 noColor；旧数据文字白）
+    const noSize = st.noSize != null ? st.noSize : 16;               // 序号文字大小
     const titleSize = st.titleSize || 16;
     const titleColor = st.titleColor || '#111827';
     const descSize = st.descSize || 13;
     const descColor = st.descColor || '#8a94a6';
     const iconSize = st.iconSize != null ? st.iconSize : 40;
     const iconColPct = st.iconColPct != null ? st.iconColPct : 8;
+    const iconColor = st.iconColor || '';
     // 图标方块（外框）样式
     const ib = st.iconBox || {};
+    const ibSize = ib.size != null ? ib.size : iconSize;
     const ibBg = ib.bg || '';
     const ibBStyle = ib.borderStyle || 'none';
     const ibBWidth = ib.borderWidth != null ? ib.borderWidth : 1;
@@ -35,9 +39,11 @@ window.Renderer = (function () {
     let ibBorder = '', ibBgStyle = 'background:transparent;';
     if (ibBStyle !== 'none' && ibBWidth > 0) ibBorder = 'border:' + ibBWidth + 'px ' + ibBStyle + ' ' + ibBColor + ';';
     if (ibBg && ibBg !== 'transparent' && ibBg !== '') ibBgStyle = 'background:' + ibBg + ';';
-    const ff = st.fontFamily ? ';font-family:' + st.fontFamily : '';
+    // 整页字体（主题设置统一控制，作用于整个画布）
+    const pageFF = d.fontFamily ? ';font-family:' + d.fontFamily : '';
 
-    let html = '<div class="header">';
+    const hBg = H.bg ? 'background:' + H.bg + ';' : '';
+    let html = '<div class="header" style="' + hBg + pageFF + '">';
 
     // 左侧宫殿
     if (H.leftDecor && DECOR[H.leftDecor]) {
@@ -78,9 +84,9 @@ window.Renderer = (function () {
         frameBorder +
         'overflow:hidden;';
     } else {
-      frameStyle = 'margin:0;padding:0;background:transparent;border:none;border-radius:0;overflow:visible;';
+      frameStyle = 'margin:0;padding:0;background:' + frameBg + ';border:none;border-radius:0;overflow:visible;';
     }
-    html += '<div class="list-frame" style="' + frameStyle + '">';
+    html += '<div class="list-frame" style="' + frameStyle + pageFF + '">';
 
     // 分隔条
     const div = d.divider || {};
@@ -93,7 +99,7 @@ window.Renderer = (function () {
       const fSize = ds.fontSize || 18;
       const ls = ds.letterSpacing != null ? ds.letterSpacing : 4;
       const fw = ds.fontWeight || 700;
-      const ff = ds.fontFamily ? ';font-family:' + ds.fontFamily : '';
+      const ff = pageFF;
       html += '<div class="divider" style="' +
         'background:' + bg + ';color:' + color +
         ';width:' + widthPct + '%;margin:0 auto;' +
@@ -106,14 +112,15 @@ window.Renderer = (function () {
     html += '<div class="list">';
     (d.items || []).forEach((it) => {
       html += '<div class="item">';
-      html += '<div class="no" style="background:' + noColor + '">' + esc(it.no) + '</div>';
+      html += '<div class="no" style="background:' + noBg + ';color:' + noColor + ';font-size:' + noSize + 'px">' + esc(it.no) + '</div>';
       html += '<div class="icon-cell" style="width:' + iconColPct + '%">';
-      html += '<div class="icon" style="width:' + iconSize + 'px;height:' + iconSize + 'px;font-size:' + iconSize + 'px;' + ibBgStyle + 'border-radius:' + ibRadius + 'px;' + ibBorder + '">' + ICON.renderIconHTML(it.icon) + '</div>';
+      const glyphStyle = 'font-size:' + iconSize + 'px;line-height:1;' + (iconColor ? 'color:' + iconColor + ';' : '');
+      html += '<div class="icon" style="width:' + ibSize + 'px;height:' + ibSize + 'px;' + ibBgStyle + 'border-radius:' + ibRadius + 'px;' + ibBorder + '"><span class="icon-glyph" style="' + glyphStyle + '">' + ICON.renderIconHTML(it.icon) + '</span></div>';
       html += '</div>';
       html += '<div class="text">';
-      html += '<div class="title" style="font-size:' + titleSize + 'px;color:' + titleColor + ff + '">' + esc(it.title) + '</div>';
+      html += '<div class="title" style="font-size:' + titleSize + 'px;color:' + titleColor + pageFF + '">' + esc(it.title) + '</div>';
       if (it.desc != null && it.desc !== '') {
-        html += '<div class="detail" style="font-size:' + descSize + 'px;color:' + descColor + ff + '">' + esc(it.desc) + '</div>';
+        html += '<div class="detail" style="font-size:' + descSize + 'px;color:' + descColor + pageFF + '">' + esc(it.desc) + '</div>';
       }
       html += '</div></div>';
     });
@@ -132,12 +139,9 @@ window.Renderer = (function () {
       const nFSize = NS.fontSize || 13;
       const nPad = NS.padding != null ? NS.padding : 12;
       const nAlign = NS.align || 'left';
-      const nFF = NS.fontFamily ? ';font-family:' + NS.fontFamily : '';
+      const nFF = pageFF;
       let nBorder = '';
       if (nBStyle !== 'none' && nBWidth > 0) nBorder = 'border-top:' + nBWidth + 'px ' + nBStyle + ' ' + nBColor + ';';
-      const warn =
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px">' +
-        '<path d="M12 3l10 18H2z"/><path d="M12 10v5"/></svg>';
       html += '<div class="frame-note" style="' +
         'background:' + nBg + ';color:' + nColor +
         ';padding:' + nPad + 'px 22px;' +
@@ -145,12 +149,12 @@ window.Renderer = (function () {
         'text-align:' + nAlign + ';' +
         'font-size:' + nFSize + 'px' + nFF + ';' +
         nBorder + '">' +
-        '<span class="note-head">' + warn + '备注</span>' + esc(note.text) + '</div>';
+        esc(note.text) + '</div>';
     }
     html += '</div>'; // /list-frame
 
     // 底部装饰（城市天际线等），位于外框之外
-    html += '<div class="footer">';
+    html += '<div class="footer" style="' + pageFF + '">';
     if (foot.decor && DECOR[foot.decor]) {
       html += '<div class="decor">' + DECOR[foot.decor] + '</div>';
     }

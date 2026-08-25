@@ -63,12 +63,14 @@ window.VisaTemplates = (function () {
   const TEMPLATES = {
     th: {
       meta: { name: '泰国商务签证转雇佣/工作签证', width: 750 },
+      fontFamily: '',            // 整页字体（主题设置统一控制），空 = 使用模板默认字体
       header: {
         title: '泰国商务签证转雇佣/工作签证',
         subtitle: 'THAILAND  BUSINESS → WORK VISA',
         leftDecor: 'palace',
         flagDecor: 'thai_flag',
         emblemDecor: 'thai_emblem',
+        bg: '',                   // 标题横幅背景色，空 = 沿用 CSS 默认渐变
         badge: { text: '单次签证 / 有效期：3个月', bg: '#e60012', color: '#ffffff' }
       },
       frame: {
@@ -94,17 +96,21 @@ window.VisaTemplates = (function () {
           fontFamily: ''
         }
       },
-      // 材料清单整体样式（序号颜色 / 名称字号色 / 说明字号色 / 字体）
+      // 材料清单整体样式
       style: {
-        noColor: '#1b53b0',
+        noColor: '#ffffff',    // 序号文字颜色
+        noBg: '#1b53b0',       // 序号背景颜色
+        noSize: 16,            // 序号文字大小
         titleSize: 16,
         titleColor: '#111827',
         descSize: 13,
         descColor: '#8a94a6',
         fontFamily: '',
-        iconSize: 40,          // 图标实际大小(px)
-        iconColPct: 10,        // 图标列占整行的百分比宽度（列宽增加会压缩文字列，可能增加整体高度）
+        iconColor: '',         // 留空则用默认色；FA 图标按此色着色
+        iconSize: 40,          // 图标字形大小(px)
+        iconColPct: 10,        // 图标列占整行的百分比宽度（编辑器已移除该控件，保留默认值）
         iconBox: {             // 图标方块（外框）样式，默认无背景无边框
+          size: 40,            // 图标背景方块大小(px)
           bg: 'transparent',
           borderStyle: 'none', // dashed | solid | none
           borderWidth: 1,
@@ -113,29 +119,29 @@ window.VisaTemplates = (function () {
         }
       },
       items: [
-        { no: 1, icon: 'passport', title: '新旧护照扫描件', desc: '护照首页、签字页及所有有签证/出入境记录的页面清晰扫描' },
-        { no: 2, icon: 'form', title: '签证申请表（TM.7）', desc: '英文填写并本人签字，贴近期白底证件照一张' },
-        { no: 3, icon: 'photo', title: '白底证件照', desc: '近 6 个月、2 寸（35×45mm）、白底免冠彩照 2 张' },
-        { no: 4, icon: 'bank', title: '泰国公司营业执照', desc: '泰国雇主公司的营业执照（Bor.Jor.5）复印件，加盖公司章' },
-        { no: 5, icon: 'building', title: '公司注册文件', desc: 'DBD 公司注册证明书、股东名单及公司章程' },
-        { no: 6, icon: 'business', title: '工作合同 / 雇佣合同', desc: '中泰双语或英文版劳动合同，注明职位、薪资与期限' },
-        { no: 7, icon: 'stamp', title: '劳工部批文（WP3）', desc: '泰国劳工部签发的工作许可批准函原件' },
+        { no: 1, icon: 'fa-solid fa-passport', title: '新旧护照扫描件', desc: '护照首页、签字页及所有有签证/出入境记录的页面清晰扫描' },
+        { no: 2, icon: 'fa-solid fa-file-lines', title: '签证申请表（TM.7）', desc: '英文填写并本人签字，贴近期白底证件照一张' },
+        { no: 3, icon: 'fa-solid fa-image', title: '白底证件照', desc: '近 6 个月、2 寸（35×45mm）、白底免冠彩照 2 张' },
+        { no: 4, icon: 'fa-solid fa-landmark', title: '泰国公司营业执照', desc: '泰国雇主公司的营业执照（Bor.Jor.5）复印件，加盖公司章' },
+        { no: 5, icon: 'fa-solid fa-building', title: '公司注册文件', desc: 'DBD 公司注册证明书、股东名单及公司章程' },
+        { no: 6, icon: 'fa-solid fa-briefcase', title: '工作合同 / 雇佣合同', desc: '中泰双语或英文版劳动合同，注明职位、薪资与期限' },
+        { no: 7, icon: 'fa-solid fa-stamp', title: '劳工部批文（WP3）', desc: '泰国劳工部签发的工作许可批准函原件' },
         {
-          no: 8, icon: 'invitation', title: '邀请函',
+          no: 8, icon: 'fa-solid fa-envelope-open-text', title: '邀请函',
           desc: 'A：邀请函、邀请方营业执照、公司注册文件、股东名单（邀请函须盖章，且由股东名单上的人员签字）\nB：邀请方签字人的身份证件信息扫描件及在泰住址证明'
         },
         {
-          no: 9, icon: 'money', title: '财务/资金证明',
+          no: 9, icon: 'fa-solid fa-money-bill-wave', title: '财务/资金证明',
           desc: 'A：公司近 6 个月银行流水，证明具备聘请外籍员工的财力\nB：申请人本人银行存款证明（建议不低于 2 万元人民币等值）'
         },
-        { no: 10, icon: 'certificate', title: '学历 / 学位证明及公证', desc: '最高学历证书中英文公证件，部分职位需学历认证' },
-        { no: 11, icon: 'shield', title: '无犯罪记录证明', desc: '户籍所在地派出所开具，经公证及双认证，有效期通常为 3 个月' },
-        { no: 12, icon: 'plane', title: '机票行程单', desc: '往返机票预订单（可出签后再付款出票）' }
+        { no: 10, icon: 'fa-solid fa-certificate', title: '学历 / 学位证明及公证', desc: '最高学历证书中英文公证件，部分职位需学历认证' },
+        { no: 11, icon: 'fa-solid fa-shield-halved', title: '无犯罪记录证明', desc: '户籍所在地派出所开具，经公证及双认证，有效期通常为 3 个月' },
+        { no: 12, icon: 'fa-solid fa-plane', title: '机票行程单', desc: '往返机票预订单（可出签后再付款出票）' }
       ],
       footer: {
         decor: 'cityscape',
         note: {
-          text: '所有文件需清晰完整，非英文/泰文材料应附 translations；具体以泰国使领馆及劳工部最新要求为准。',
+          text: '备注：所有文件需清晰完整，非英文/泰文材料应附 translations；具体以泰国使领馆及劳工部最新要求为准。',
           style: {
             bg: '#f7f9fc',
             color: '#5b6678',

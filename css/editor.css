@@ -37,17 +37,27 @@ body {
 .preview-wrap { flex: 1; overflow: auto; background: #e9eef5;
   display: flex; justify-content: center; padding: 28px; }
 
-/* 编辑区分组 */
+/* 编辑区分组（一级 / 二级 通用折叠） */
 .group { border: 1px solid #e5e9f0; border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
-.group > h4 {
+.group > h4, .subgroup > h4 {
   margin: 0; padding: 10px 12px; background: #f6f8fb; cursor: pointer;
   font-size: 14px; display: flex; align-items: center; justify-content: space-between;
   user-select: none;
 }
-.group > h4 .chev { color: #94a3b8; transition: .2s; }
-.group.collapsed > h4 .chev { transform: rotate(-90deg); }
-.group.collapsed .group-body { display: none; }
+.group > h4 .chev, .subgroup > h4 .chev { color: #94a3b8; transition: .2s; }
+.group.collapsed > h4 .chev, .subgroup.collapsed > h4 .chev { transform: rotate(-90deg); }
+.group.collapsed > .group-body, .subgroup.collapsed > .subgroup-body { display: none; }
 .group-body { padding: 12px; }
+/* 二级分组（位于一级分组内部） */
+.subgroup { margin: 10px 0 6px; border: 1px solid #eef2f7; border-radius: 8px; overflow: hidden; }
+.subgroup:first-child { margin-top: 2px; }
+.subgroup > h4 { font-size: 13px; padding: 9px 14px; background: #fbfcfe; color: #475569; font-weight: 600; }
+.subgroup-body { padding: 14px 16px 8px; }
+/* 合并分组内的子区块分隔线（材料清单/页脚沿用） */
+.group-sep { border: none; border-top: 1px dashed #e2e8f0; margin: 4px 0 14px; }
+/* 单选项（如 显示边框） */
+.radio-row { display: flex; gap: 16px; padding: 4px 0; }
+.radio-row label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #1f2937; cursor: pointer; }
 
 .field { margin-bottom: 10px; }
 .field label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; color: #64748b; margin-bottom: 4px; }
@@ -74,12 +84,33 @@ body {
 }
 .item-edit .icon-pick svg, .item-edit .icon-pick img { width: 26px; height: 26px; }
 .item-edit .icon-pick i { font-size: 20px; }
-.item-edit .item-head .grow { flex: 1; }
+.item-edit .item-title-row { margin: 0 0 8px; }
+.item-edit .item-title-row input { width: 100%; min-width: 0; box-sizing: border-box; }
 .detail-line { display: flex; gap: 6px; margin-bottom: 6px; }
 .detail-line input { flex: 1; }
 .detail-line .del { flex: none; }
 .add-detail { font-size: 12px; color: #2f6bff; cursor: pointer; user-select: none; }
 .add-item { width: 100%; }
+
+/* 材料条目操作与拖拽排序 */
+.item-edit .item-head .drag-handle { cursor: grab; color: #94a3b8; display: flex; align-items: center; padding: 0 4px; flex: none; user-select: none; font-size: 14px; }
+.item-edit .item-head .drag-handle:hover { color: #64748b; }
+.item-edit .item-head .drag-handle:active { cursor: grabbing; }
+.item-edit .item-actions { display: flex; gap: 6px; flex: none; align-items: center; }
+.btn.icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 7px;
+  border: 1px solid #d7dee8;
+  background: #f1f5f9; color: #475569;
+  font-size: 13px; line-height: 1; padding: 0;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.btn.icon:hover { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
+.btn.icon:disabled { opacity: .35; cursor: not-allowed; background: #f8fafc; color: #cbd5e1; border-color: #e2e8f0; }
+.btn.icon.danger { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+.btn.icon.danger:hover { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+.item-edit.dragging { opacity: .4; }
+.item-edit.drag-over { border-color: #2f6bff; box-shadow: 0 0 0 2px rgba(47,107,255,.25); }
 
 /* 弹窗 */
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; }
@@ -106,7 +137,21 @@ body {
 .icon-cell.uploaded:hover .del-x { display: flex; }
 
 .fa-search input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; font-size: 13px; }
+.fa-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.fa-cat { border: 1px solid #cbd5e1; background: #fff; color: #475569; padding: 4px 10px; border-radius: 999px;
+  cursor: pointer; font-size: 12px; transition: .15s; }
+.fa-cat:hover { border-color: #2f6bff; color: #2f6bff; }
+.fa-cat.active { background: #2f6bff; border-color: #2f6bff; color: #fff; font-weight: 600; }
 .fa-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.fa-custom { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e2e8f0; }
+.fa-custom-label { display: block; font-size: 12px; color: #64748b; margin-bottom: 8px; }
+.fa-custom-row { display: flex; gap: 8px; }
+.fa-custom-row input { flex: 1; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; font-family: inherit; }
+.fa-custom-preview { margin-top: 10px; min-height: 0; }
+.fa-custom-preview.has { min-height: 64px; display: flex; align-items: center; justify-content: center; }
+.fa-custom-icon { width: 56px; height: 56px; border: 1px solid #2f6bff; border-radius: 10px; background: #f3f7ff;
+  color: #1b3a63; display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer; }
+.fa-custom-icon:hover { background: #e6efff; }
 .fa-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; border-radius: 8px; color: #1b3a63; }
 .fa-cell:hover { background: #f3f7ff; }
 .hint { font-size: 12px; color: #94a3b8; margin-top: 10px; }

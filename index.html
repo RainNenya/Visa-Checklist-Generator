@@ -49,18 +49,25 @@
       <button class="icon-btn" data-close><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-tabs">
-      <button class="tab active" data-tab="builtin">自绘图标</button>
-      <button class="tab" data-tab="fa">Font Awesome</button>
+      <button class="tab active" data-tab="fa">Font Awesome</button>
       <button class="tab" data-tab="upload">我的上传</button>
     </div>
     <div class="modal-content">
-      <div class="tab-panel" id="tab-builtin"></div>
-      <div class="tab-panel hidden" id="tab-fa">
+      <div class="tab-panel" id="tab-fa">
+        <div class="fa-cats" id="fa-cats"></div>
         <div class="fa-search">
-          <input type="text" id="fa-search-input" placeholder="搜索 FA 图标，如 passport、plane、file…">
+          <input type="text" id="fa-search-input" placeholder="搜索图标，如 passport、plane、file…">
         </div>
         <div class="fa-grid" id="fa-grid"></div>
-        <p class="hint">点击图标即插入名称（如 <code>fa-solid fa-passport</code>）。FA 完整图标名见 fontawesome.com/icons</p>
+        <div class="fa-custom">
+          <label class="fa-custom-label">没找到合适的？直接输入任意 Font Awesome 图标类名，可预览后使用：</label>
+          <div class="fa-custom-row">
+            <input type="text" id="fa-custom-input" placeholder="如 fa-solid fa-dog 或 dog">
+            <button class="btn" type="button" id="fa-custom-preview">预览</button>
+          </div>
+          <div class="fa-custom-preview" id="fa-custom-preview-box"></div>
+        </div>
+        <p class="hint">点击图标即插入（如 <code>fa-solid fa-passport</code>）。完整图标名见 fontawesome.com/icons</p>
       </div>
       <div class="tab-panel hidden" id="tab-upload">
         <div class="upload-zone">
