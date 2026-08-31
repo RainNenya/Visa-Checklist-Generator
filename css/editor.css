@@ -15,7 +15,13 @@ body {
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
 .brand i { color: #5b9bff; }
-.actions { display: flex; gap: 10px; }
+.actions { display: flex; gap: 10px; align-items: center; }
+.export-scale { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; white-space: nowrap; }
+.export-scale select {
+  background: #1b3a63; color: #fff; border: 1px solid #2a4a78;
+  border-radius: 8px; padding: 7px 8px; font-size: 13px; cursor: pointer;
+}
+.export-scale select:hover { background: #25518a; }
 
 .btn {
   border: 1px solid #2a4a78; background: #1b3a63; color: #e6eefb;
@@ -82,7 +88,9 @@ body {
   width: 40px; height: 40px; border: 1px dashed #94a3b8; border-radius: 8px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; flex: none; color: #475569; background:#fff;
 }
-.item-edit .icon-pick svg, .item-edit .icon-pick img { width: 26px; height: 26px; }
+.item-edit .icon-pick svg, .item-edit .icon-pick img {
+  max-width: 28px; max-height: 28px; width: auto; height: auto; object-fit: contain;
+}
 .item-edit .icon-pick i { font-size: 20px; }
 .item-edit .item-title-row { margin: 0 0 8px; }
 .item-edit .item-title-row input { width: 100%; min-width: 0; box-sizing: border-box; }
@@ -131,7 +139,9 @@ body {
 .icon-cell { aspect-ratio: 1; border: 1px solid #e5e9f0; border-radius: 8px; display: flex; align-items: center; justify-content: center;
   cursor: pointer; color: #1b3a63; font-size: 20px; background:#fff; position: relative; }
 .icon-cell:hover { border-color: #2f6bff; background: #f3f7ff; }
-.icon-cell svg, .icon-cell img { width: 26px; height: 26px; }
+.icon-cell svg, .icon-cell img {
+  max-width: 78%; max-height: 78%; width: auto; height: auto; object-fit: contain;
+}
 .icon-cell .del-x { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%;
   background: #ef4444; color: #fff; font-size: 11px; display: none; align-items: center; justify-content: center; }
 .icon-cell.uploaded:hover .del-x { display: flex; }

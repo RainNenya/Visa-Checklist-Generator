@@ -63,7 +63,7 @@
   background: #1b53b0; color: #fff; font-size: 14px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.item .icon-cell { flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: none; }
+.item .icon-cell { flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: none; aspect-ratio: auto; }
 .item .icon {
   flex: none; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
@@ -71,13 +71,16 @@
   background: transparent; border: none;
 }
 .item .icon .icon-glyph {
+  flex: none;   /* 关键：不被「背景边框大小」方框收缩，尺寸完全由 iconSize 决定 */
   display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100%; line-height: 1;
+  line-height: 1;
 }
 .item .icon .icon-glyph svg, .item .icon .icon-glyph img {
-  width: 1em; height: 1em; object-fit: contain; display: block;
+  /* 等比缩放：max-width/max-height 相对 .icon-glyph(=图标大小)，兼容 html2canvas 1.4.1；
+     背景边框大小只控制外层 .icon 方框，不再影响图标本身。 */
+  max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;
 }
-.item .text { flex: 1; min-width: 0; }
+.item .text { flex: 1; min-width: 55%; }
 .item .text .title { font-size: 16px; font-weight: 700; color: #111827; line-height: 1.45; }
 .item .text .detail {
   font-size: 13px; color: #8a94a6; line-height: 1.75; margin-top: 4px;
@@ -91,3 +94,30 @@
 
 /* 备注（位于清单外框底部，具体样式由内联 style 控制） */
 .frame-note { box-sizing: border-box; line-height: 1.7; }
+
+/* =========================================================
+   预览区内联编辑态（仅在编辑器内可见；导出时由 #preview.exporting 隐藏）
+   ========================================================= */
+.item { position: relative; }
+
+/* 拖拽手柄：绝对定位在左侧留白，不挤压正文版式 */
+.drag-handle {
+  position: absolute; left: -20px; top: 50%; transform: translateY(-50%);
+  cursor: grab; color: #9aa6b8; font-size: 16px; line-height: 1;
+  user-select: none; opacity: 0; transition: opacity .12s;
+}
+.item:hover .drag-handle { opacity: .85; }
+.drag-handle:active { cursor: grabbing; }
+
+/* 编辑态描边提示 */
+.item:hover { outline: 1px dashed #cbd5e1; outline-offset: -1px; }
+.item.dragging { opacity: .35; }
+.item.drag-over { outline: 2px dashed #2f6bff; outline-offset: -2px; }
+.icon { cursor: pointer; }
+.icon:hover { outline: 2px solid rgba(47,107,255,.35); outline-offset: 2px; border-radius: 6px; }
+[contenteditable="true"]:hover { outline: 1px dashed #cbd5e1; outline-offset: 2px; }
+[contenteditable="true"]:focus { outline: 2px solid #2f6bff; outline-offset: 2px; border-radius: 4px; }
+
+/* 导出时隐藏一切编辑提示，保证 PNG 干净 */
+#preview.exporting * { outline: none !important; }
+#preview.exporting .drag-handle { display: none !important; }

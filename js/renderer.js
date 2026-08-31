@@ -55,11 +55,11 @@ window.Renderer = (function () {
     if (H.emblemDecor && DECOR[H.emblemDecor]) right += '<div class="emblem">' + DECOR[H.emblemDecor] + '</div>';
     if (right) html += '<div class="right-decor">' + right + '</div>';
 
-    html += '<h2 class="title">' + esc(H.title) + '</h2>';
-    if (H.subtitle) html += '<div class="subtitle">' + esc(H.subtitle) + '</div>';
+    html += '<h2 class="title" contenteditable="true" data-path="header.title">' + esc(H.title) + '</h2>';
+    if (H.subtitle) html += '<div class="subtitle" contenteditable="true" data-path="header.subtitle">' + esc(H.subtitle) + '</div>';
     if (badge.text) {
       html += '<div class="badge" style="background:' + (badge.bg || '#e60012') +
-        ';color:' + (badge.color || '#fff') + '">' + esc(badge.text) + '</div>';
+        ';color:' + (badge.color || '#fff') + '" contenteditable="true" data-path="header.badge.text">' + esc(badge.text) + '</div>';
     }
     html += '</div>'; // /header
 
@@ -104,24 +104,25 @@ window.Renderer = (function () {
         'background:' + bg + ';color:' + color +
         ';width:' + widthPct + '%;margin:0 auto;' +
         'border-radius:' + radius + 'px;' +
-        'font-size:' + fSize + 'px;font-weight:' + fw + ';letter-spacing:' + ls + 'px' + ff + '">' +
+        'font-size:' + fSize + 'px;font-weight:' + fw + ';letter-spacing:' + ls + 'px' + ff + '" contenteditable="true" data-path="divider.text">' +
         esc(div.text) + '</div>';
     }
 
     // 材料清单
     html += '<div class="list">';
-    (d.items || []).forEach((it) => {
-      html += '<div class="item">';
+    (d.items || []).forEach((it, i) => {
+      html += '<div class="item" data-idx="' + i + '">';
+      html += '<span class="drag-handle" draggable="true" data-idx="' + i + '" title="拖动排序">⠿</span>';
       html += '<div class="no" style="background:' + noBg + ';color:' + noColor + ';font-size:' + noSize + 'px">' + esc(it.no) + '</div>';
       html += '<div class="icon-cell" style="width:' + iconColPct + '%">';
-      const glyphStyle = 'font-size:' + iconSize + 'px;line-height:1;' + (iconColor ? 'color:' + iconColor + ';' : '');
-      html += '<div class="icon" style="width:' + ibSize + 'px;height:' + ibSize + 'px;' + ibBgStyle + 'border-radius:' + ibRadius + 'px;' + ibBorder + '"><span class="icon-glyph" style="' + glyphStyle + '">' + ICON.renderIconHTML(it.icon) + '</span></div>';
+      // .icon-glyph 显式物理尺寸 = iconSize（而非依赖 font-size），
+      // 这样「图标大小」滑块对上传的位图/矢量也生效；max-width/max-height(在 CSS 中) 把它约束在 .icon 方框内。
+      const glyphStyle = 'width:' + iconSize + 'px;height:' + iconSize + 'px;font-size:' + iconSize + 'px;line-height:1;' + (iconColor ? 'color:' + iconColor + ';' : '');
+      html += '<div class="icon" data-idx="' + i + '" title="点击替换图标" style="width:' + ibSize + 'px;height:' + ibSize + 'px;' + ibBgStyle + 'border-radius:' + ibRadius + 'px;' + ibBorder + '"><span class="icon-glyph" style="' + glyphStyle + '">' + ICON.renderIconHTML(it.icon) + '</span></div>';
       html += '</div>';
       html += '<div class="text">';
-      html += '<div class="title" style="font-size:' + titleSize + 'px;color:' + titleColor + pageFF + '">' + esc(it.title) + '</div>';
-      if (it.desc != null && it.desc !== '') {
-        html += '<div class="detail" style="font-size:' + descSize + 'px;color:' + descColor + pageFF + '">' + esc(it.desc) + '</div>';
-      }
+      html += '<div class="title" contenteditable="true" data-path="items.' + i + '.title" style="font-size:' + titleSize + 'px;color:' + titleColor + pageFF + '">' + esc(it.title) + '</div>';
+      html += '<div class="detail" contenteditable="true" data-path="items.' + i + '.desc" style="font-size:' + descSize + 'px;color:' + descColor + pageFF + '">' + esc(it.desc || '') + '</div>';
       html += '</div></div>';
     });
     html += '</div>';
@@ -148,7 +149,7 @@ window.Renderer = (function () {
         'border-radius:' + nRadius + 'px;' +
         'text-align:' + nAlign + ';' +
         'font-size:' + nFSize + 'px' + nFF + ';' +
-        nBorder + '">' +
+        nBorder + '" contenteditable="true" data-path="footer.note.text">' +
         esc(note.text) + '</div>';
     }
     html += '</div>'; // /list-frame

@@ -22,6 +22,15 @@
   <div class="actions">
     <button id="btn-iconlib" class="btn">图标库管理</button>
     <button id="btn-reset" class="btn">重置</button>
+    <label class="export-scale" title="导出 PNG 的分辨率倍数，数值越大越清晰、文件越大">
+      清晰度
+      <select id="export-scale">
+        <option value="1">1×（省空间）</option>
+        <option value="2">2×（原默认）</option>
+        <option value="3" selected>3×（清晰）</option>
+        <option value="4">4×（超清）</option>
+      </select>
+    </label>
     <button id="btn-export" class="btn primary">导出 PNG</button>
   </div>
 </header>

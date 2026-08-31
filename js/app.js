@@ -193,6 +193,7 @@
     const ibBStyle = IB.borderStyle || 'none';
     const gIcon =
       sliderField('图标大小', 'style.iconSize', S.iconSize != null ? S.iconSize : 40, 16, 80, 1, 'px') +
+      sliderField('图标列占比', 'style.iconColPct', S.iconColPct != null ? S.iconColPct : 8, 4, 30, 1, '%') +
       `<div class="field-row">` +
       `<div class="field"><label>图标颜色</label><div class="color-field"><input type="color" data-path="style.iconColor" value="${esc(S.iconColor || '#334155')}"></div></div>` +
       sliderField('背景边框大小', 'style.iconBox.size', IB.size != null ? IB.size : 40, 16, 80, 1, 'px') +
@@ -295,12 +296,13 @@
     const delItem = e.target.closest('.del-item');
     if (delItem) {
       data.items.splice(+delItem.dataset.idx, 1);
+      data.items.forEach((it, i) => { it.no = i + 1; });
       buildEditor(); updatePreview(); return;
     }
     // 新增条目
     if (e.target.closest('#add-item')) {
-      const nextNo = data.items.length ? Math.max.apply(null, data.items.map((x) => +x.no || 0)) + 1 : 1;
-      data.items.push({ no: nextNo, icon: '', title: '新条目', desc: '' });
+      data.items.push({ no: data.items.length + 1, icon: '', title: '新条目', desc: '' });
+      data.items.forEach((it, i) => { it.no = i + 1; });
       buildEditor(); updatePreview(); return;
     }
   });
@@ -308,18 +310,11 @@
   /* ---------- 材料排序（上移 / 下移 / 拖拽） ---------- */
   let dragFrom = -1;
   function reorder(from, to) {
-    if (from === to || from < 0 || to < 0) return;
     const arr = data.items;
-    if (to >= arr.length) return;
-    const moved = arr[from];
-    const targetItem = arr[to];
-    if (moved === targetItem) return;
-    arr.splice(from, 1);
-    const targetIdx = arr.indexOf(targetItem);
-    const insertAt = from < to ? targetIdx + 1 : targetIdx;
-    arr.splice(insertAt, 0, moved);
-    // 序号随移动交换（保持显示顺序与各自内容绑定）
-    const tmp = moved.no; moved.no = targetItem.no; targetItem.no = tmp;
+    if (from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return;
+    const moved = arr.splice(from, 1)[0];
+    arr.splice(to, 0, moved);
+    arr.forEach((it, i) => { it.no = i + 1; });   // 重排为 1,2,3…
     buildEditor(); updatePreview();
   }
 
@@ -353,6 +348,63 @@
   editor.addEventListener('dragend', () => {
     dragFrom = -1;
     editor.querySelectorAll('.item-edit.dragging, .item-edit.drag-over').forEach((c) => c.classList.remove('dragging', 'drag-over'));
+  });
+
+  /* ---------- 预览区内联编辑 ---------- */
+  // 文字：contenteditable 输入回写 data（不整页重渲染，保住光标/换行）
+  preview.addEventListener('input', (e) => {
+    const el = e.target.closest('[data-path]');
+    if (!el) return;
+    let val = (el.innerText != null ? el.innerText : (el.textContent || ''));
+    val = val.replace(/\n+$/, '');            // 去掉 contenteditable 常带的尾随换行
+    setPath(data, el.dataset.path, val);
+    // 同步左侧栏对应控件（若同 data-path 存在）
+    const sb = editor.querySelector('[data-path="' + el.dataset.path + '"]');
+    if (sb && sb.value !== undefined) { try { sb.value = val; } catch (_) {} }
+  });
+
+  // 点击材料图标 → 打开图标选择，选完仅更新该图标节点
+  preview.addEventListener('click', (e) => {
+    const iconEl = e.target.closest('.icon[data-idx]');
+    if (!iconEl) return;
+    const idx = +iconEl.dataset.idx;
+    ICON.openModal((val) => {
+      data.items[idx].icon = val || '';
+      const glyph = iconEl.querySelector('.icon-glyph');
+      if (glyph) glyph.innerHTML = ICON.renderIconHTML(data.items[idx].icon) || '';
+    });
+  });
+
+  // 拖拽排序（从手柄发起，整条 .item 为放置目标）
+  let pvFrom = -1;
+  preview.addEventListener('dragstart', (e) => {
+    const h = e.target.closest('.drag-handle');
+    if (!h) return;
+    pvFrom = +h.dataset.idx;
+    e.dataTransfer.effectAllowed = 'move';
+    h.closest('.item').classList.add('dragging');
+  });
+  preview.addEventListener('dragover', (e) => {
+    const item = e.target.closest('.item');
+    if (!item || pvFrom < 0) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    preview.querySelectorAll('.item.drag-over').forEach((c) => { if (c !== item) c.classList.remove('drag-over'); });
+    item.classList.add('drag-over');
+  });
+  preview.addEventListener('drop', (e) => {
+    const item = e.target.closest('.item');
+    if (!item || pvFrom < 0) return;
+    e.preventDefault();
+    const to = +item.dataset.idx;
+    preview.querySelectorAll('.item.drag-over').forEach((c) => c.classList.remove('drag-over'));
+    preview.querySelectorAll('.item.dragging').forEach((c) => c.classList.remove('dragging'));
+    const from = pvFrom; pvFrom = -1;
+    if (from !== to) reorder(from, to);
+  });
+  preview.addEventListener('dragend', () => {
+    pvFrom = -1;
+    preview.querySelectorAll('.item.dragging, .item.drag-over').forEach((c) => c.classList.remove('dragging', 'drag-over'));
   });
 
   /* ---------- 工具栏 ---------- */
